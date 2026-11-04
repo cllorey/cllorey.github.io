@@ -12,5 +12,26 @@
     "title": "Courtney Lorey",
     "section": "",
     "text": "Courtney Lorey is an environmental specialist with a foundation in marine science and ocean policy. Building on more than five years of experience in ocean conservation, she is currently pursuing a Master of Environmental Data Science to explore how large-scale ocean datasets can inform conservation policy and management decisions.\nPrior to joining the Bren School, Courtney worked on the National Geographic Pristine Seas team, where she supported more than fifteen country projects focused on establishing new marine protected areas. Through policy, communications, and strategic planning, her work contributed to the protection of more than 260,000 square kilometers of ocean — an area roughly equivalent to the size of New Zealand.\nPreviously, Courtney worked as a policy intern at Oceana, a fisheries observer for the National Oceanic and Atmospheric Administration, and a research assistant at the Virginia Institute of Marine Science. She holds a B.S. in Biology with a minor in Marine Science from the College of William & Mary."
+  },
+  {
+    "objectID": "posts.html",
+    "href": "posts.html",
+    "title": "Blog",
+    "section": "",
+    "text": "My first blog post\n\n\n\nQuarto\n\nR\n\nMEDS\n\nGeospatial\n\n\n\nA short description that appears on the listing page\n\n\n\nCourtney Lorey\n\n\nNov 4, 2026\n\n\n\n\n\n\nNo matching items"
+  },
+  {
+    "objectID": "posts/2026-11-04-test-blog/index.html",
+    "href": "posts/2026-11-04-test-blog/index.html",
+    "title": "My first blog post",
+    "section": "",
+    "text": "Here is where blog post content begins.\nprint(\"Hello, world!\")\n\n[1] \"Hello, world!\""
+  },
+  {
+    "objectID": "posts/2026-11-04-test-blog/index.html#footnotes",
+    "href": "posts/2026-11-04-test-blog/index.html#footnotes",
+    "title": "My first blog post",
+    "section": "Footnotes",
+    "text": "Footnotes\n\n\nHere is the associated footnote text.↩︎\nHere is my inline footnote.↩︎"
   }
 ]

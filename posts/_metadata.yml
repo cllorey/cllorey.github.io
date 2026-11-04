@@ -1,0 +1,16 @@
+##~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+##        options specified here will apply to all posts in this folder     ----
+##~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+# re-render posts only when a change to the source file is made ----
+freeze: auto
+
+# enable banner style title blocks ----
+title-block-banner: true
+
+# author info applied to all posts
+author:
+    - name: Courtney Lorey
+      url: https://cllorey.github.io
+      affiliation: Bren School of Environmental Science & Management, UC Santa Barbara
+      affiliation-url: https://ucsb.meds.github.io/
