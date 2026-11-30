@@ -1,0 +1,11 @@
+---
+title: "Aquaculture"
+description: "A short description that appears on the listing page"
+date: 12-02-2026
+categories: [R, MEDS, Geospatial]
+bibliography: references.bib
+citation:
+    url: https://cllorey.github.io/posts/2026-12-02-aquaculture-blog/
+image: aquaculture.jpg
+draft: true  
+---
