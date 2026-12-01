@@ -13,8 +13,6 @@ citation:
     url: https://cllorey.github.io/posts/2026-12-02-aquaculture-blog/
 image: aquaculture.jpg
 draft: true  
-execute:
-  freeze: false
 ---
 
 # Background 
@@ -31,7 +29,7 @@ After developing an initial workflow to investigate habitat suitability for oyst
 
 ## 1. Load packages and data
 
-This analysis uses sea surface temperature data from [NOAA’s 5km Daily Global Satellite Sea Surface Temperature Anomaly v3.1](https://coralreefwatch.noaa.gov/product/5km/index_5km_ssta.php), exclusive economic zone boundaries from [marineregions.org](https://www.marineregions.org/eez.php), and bathymetry data from [General Bathymetric Chart of the Oceans](https://www.gebco.net/data_and_products/gridded_bathymetry_data/#area). 
+This analysis utilizes annual sea surface temperature data from the [NOAA 5km Daily Global Satellite Sea Surface Temperature Anomaly v3.1](https://coralreefwatch.noaa.gov/product/5km/index_5km_ssta.php), exclusive economic zone boundaries from [marineregions.org](https://www.marineregions.org/eez.php), and bathymetry data from the [General Bathymetric Chart of the Oceans](https://www.gebco.net/data_and_products/gridded_bathymetry_data/#area).
 
 
 ```{r}
@@ -109,7 +107,7 @@ if(st_crs(depth) == st_crs(eez)) {
 
 
 ### Update extents and resolutions to match 
-The SST and depth rasters should also match in extent and resolution in order to perform map algebra and spatial operations later in the analysis. We cropped the depth raster to the extent of the SST raster, resampled the cropped depth raster to match the resolution of the SST raster, and ran a final check to verify that extent, resolution, and CRS all match.
+The SST and depth rasters should also match in extent and resolution in order to perform map algebra and spatial operations later in the analysis. We cropped the depth raster to the extent of the SST raster, resampled the cropped depth raster to match the resolution of the SST raster, and ran a final check to verify that both extent and resolution match.
 
 ```{r}
 #| code-fold: true
@@ -133,20 +131,13 @@ if(ext(resample_depth) == ext(sst_c)) {
 } else {
   warning("Extents do not match")
 }
-
-# CRS
-if(crs(resample_depth) == crs(sst_c)) {
-  print("CRS matches")
-} else {
-  warning("CRS does not match")
-}
 ```
 
 ## 3. Initial workflow
-Let oysters serve as a sample species. Optimal oyster growth requires sea surface temperatures between 11-30°C and depths between 0-70 meters. 
+Oysters served as our sample species for the initial workflow. Optimal oyster growth requires sea surface temperatures between 11-30°C and depths between 0-70 meters. 
 
 ### Find suitable locations 
-Now that the data is prepared, we created a reclassification matrix with oyster-specific depth and SST ranges (such that cells with values within the range are assigned 1 and cells with values outside the range are assigned 0). We combine the two rasters into one stack and multiply to find cells that satisfy both conditions. 
+We created a reclassification matrix with oyster-specific depth and SST ranges (such that cells with values within the range are assigned 1 and cells with values outside the range are assigned 0). We combined the two rasters into one stack and multiplied to find cells that satisfy both conditions. 
 
 ```{r}
 #| code-fold: true
@@ -179,7 +170,7 @@ suitable_locations <- lapp(suitable_zones, fun = function(sst, depth) sst * dept
 ```
 
 ### Determine suitable area within EEZs
-We wanted to determine the total suitable area within each EEZ in order to rank zones by priority. We found the total area of suitable locations within each EEZ by rasterizing the EEZ data, finding the area of grid cells, selecting suitable cells within West Coast EEZs, and finding the total suitable area for each EEZ region. 
+We wanted to determine the total suitable area within each EEZ in order to rank zones by priority. We achieved this by rasterizing the EEZ data, finding the area of grid cells, selecting suitable cells within West Coast EEZs, and finding the total suitable area for each EEZ region. 
 
 ```{r}
 #| code-fold: true
@@ -215,7 +206,7 @@ area_per_eez |>
   )
 ```
 
-From this table, we can determine that Central California has the most suitable oyster habitat when compared to the other four regions. By contrast, Northern California has the least suitable oyster habitat.
+Central California has the most suitable oyster habitat when compared to the other four regions. By contrast, Northern California has the least suitable oyster habitat.
 
 ### Map
 
@@ -259,7 +250,7 @@ tm_shape(area_poly) +
 The yellow areas on the map represent the suitable habitat locations for oysters, where sea surface temperature is between 11-30°C and depth is 0-70 meters below sea level. The map shows that these areas are concentrated in the EEZs of Central California, Southern California, and Washington. 
 
 ## 5. Build function
-We wanted to be able to reproduce this analysis for any given species parameters. Rather than repeating the above code for each species, we combined the steps of the initial workflow to create the function detailed below. To identify habitable zones for a given species, this function has the following:
+We wanted to be able to reproduce this analysis for any given species. Rather than repeating the above code for each species, we combined the steps of the initial workflow to create the function detailed below. To identify habitable zones for a given species, this function has the following:
 
 * Arguments:
   * minimum and maximum sea surface temperature
@@ -366,6 +357,6 @@ The yellow areas on the map represent the suitable habitat locations for Mediter
 
 **Note:** The [SeaLifeBase](https://www.sealifebase.ca/summary/Mytilus-galloprovincialis.html) page on *Mytilus galloprovincialis* lists their depth range as 125 - 200 m, which is very deep compared to other sources that list the depth range as 0-40 m (and considering the fact that they are an inter- and subtidal species). [(FAO)](https://www.fao.org/fishery/culturedspecies/mytilus_galloprovincialis/en) Information from SeaLifeBase was used for the purpose of this exercise, but it is worth noting that depth information may be misreported on SeaLifeBase. 
 
-# Further research
+# Future applications
 
 - Look at different US coastlines
