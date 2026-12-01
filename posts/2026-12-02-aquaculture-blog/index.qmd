@@ -13,6 +13,8 @@ citation:
     url: https://cllorey.github.io/posts/2026-12-02-aquaculture-blog/
 image: aquaculture.jpg
 draft: true  
+execute:
+  freeze: false
 ---
 
 # Background 
@@ -141,7 +143,7 @@ if(crs(resample_depth) == crs(sst_c)) {
 ```
 
 ## 3. Initial workflow
-We begin with oysters as our sample species. Optimal oyster growth requires sea surface temperatures between 11-30°C and depths between 0-70 meters. 
+Let oysters serve as a sample species. Optimal oyster growth requires sea surface temperatures between 11-30°C and depths between 0-70 meters. 
 
 ### Find suitable locations 
 Now that the data is prepared, we created a reclassification matrix with oyster-specific depth and SST ranges (such that cells with values within the range are assigned 1 and cells with values outside the range are assigned 0). We combine the two rasters into one stack and multiply to find cells that satisfy both conditions. 
@@ -176,7 +178,7 @@ suitable_zones <- c(suitable_depth, suitable_temp)
 suitable_locations <- lapp(suitable_zones, fun = function(sst, depth) sst * depth)
 ```
 
-### Determine suitable area within each EEZ
+### Determine suitable area within EEZs
 We wanted to determine the total suitable area within each EEZ in order to rank zones by priority. We found the total area of suitable locations within each EEZ by rasterizing the EEZ data, finding the area of grid cells, selecting suitable cells within West Coast EEZs, and finding the total suitable area for each EEZ region. 
 
 ```{r}
@@ -223,6 +225,7 @@ In addition to visualizing the amount of suitable habitat per EEZ by total area,
 #| fig-width: 7
 #| fig-height: 8
 #| code-fold: true
+#| warning: false
 
 # Add EEZ polygons back in for plotting
 map <- left_join(eez, area_per_eez, by = "rgn_id")
@@ -255,8 +258,16 @@ tm_shape(area_poly) +
 
 The yellow areas on the map represent the suitable habitat locations for oysters, where sea surface temperature is between 11-30°C and depth is 0-70 meters below sea level. The map shows that these areas are concentrated in the EEZs of Central California, Southern California, and Washington. 
 
-## 5. Build function to identify habitable zones for a given species
-We wanted to be able to reproduce this analysis for any given species parameters. Rather than repeating the above code for each species, we combined the steps of the initial workflow to create the function detailed below. 
+## 5. Build function
+We wanted to be able to reproduce this analysis for any given species parameters. Rather than repeating the above code for each species, we combined the steps of the initial workflow to create the function detailed below. To identify habitable zones for a given species, this function has the following:
+
+* Arguments:
+  * minimum and maximum sea surface temperature
+  * minimum and maximum depth
+  * species name
+
+* Outputs:
+  * map of EEZ regions colored by amount of suitable area with habitable polygons overlayed
 
 ```{r}
 #| output: false
@@ -337,7 +348,7 @@ tm_shape(area_poly) +
 }
 ```
 
-## Use the function to visualize suitable habitats for Mediterranean mussels
+## 6. Use function for other species
 
 ```{r}
 #| fig-width: 7
