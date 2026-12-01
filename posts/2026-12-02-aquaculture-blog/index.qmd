@@ -15,38 +15,34 @@ image: aquaculture.jpg
 draft: true  
 ---
 
+# Background 
+
 Marine aquaculture, the process of..., is a growing industry with the potential to contribute significantly to the global food supply.1 While it comes with its own environmental costs, risks, and hazards (insert info on this), it remains a more sustainable alternative to traditional land-based meat production. 
 
 Presently, the U.S. has a relatively small commercial marine aquaculture industry, supplying only about 7 percent of the entire U.S. seafood supply. (NOAA) Top marine species grown include salmon, oysters, clams, mussels, and aquatic plants, primarily grown in Southern California and the Gulf of Mexico. (NOAA) Presently, US marine aquaculture is concentrated in Southern California and the Gulf of Mexico. This poses the question: are there additional viable areas for a given commercially important species? How are new areas selected for aquaculture development? 
 
 As aquaculture continues to develop in the United States, it is important to be able to identify which areas are most suitable for a given commercially important species. These are identified through AOAs. One component of AOAs is looking at habitat suitability. 
 
-This analysis uses a custom R function (link to hw3 repo) to identify suitable areas for a given species...Identify which Exclusive Economic Zones (EEZs) on the West Coast of the US are best suited to developing marine aquaculture for several species of bivalves by creating a generalizable workflow function such that new species can be evaluated for suitable habitat areas. Suitable locations will be determined based on range of suitable sea surface temperature (SST) and depth values for the species.
+After developing an initial workflow to investigate habitat suitability for oysters along the U.S. West Coast, this analysis creates a generalizable workflow function in R that can be used to identify which West Coast Exclusive Economic Zones (EEZs) are best suited to developing marine aquaculture for a given species (based on known species-level sea surface temperature and depth range values).
 
 # Methods
 
-## Load packages and prepare data
+## 1. Load packages and data
 
-This analysis uses sea surface temperature data from..., exclusive economic zone boundaries from..., and depth data from...
-In this pre-processing step, all extents, resolutions, and coordinate reference systems of the spatial datasets are updated to be consistent. An average sea surface temperature is caluclated from 2008 to 2012. 
+This analysis uses sea surface temperature data from [NOAA’s 5km Daily Global Satellite Sea Surface Temperature Anomaly v3.1](https://coralreefwatch.noaa.gov/product/5km/index_5km_ssta.php), exclusive economic zone boundaries from [marineregions.org](https://www.marineregions.org/eez.php), and bathymetry data from [General Bathymetric Chart of the Oceans](https://www.gebco.net/data_and_products/gridded_bathymetry_data/#area). 
+
 
 ```{r}
 #| output: false
 #| code-fold: true
 
 # Load packages
+library(here)
 library(tidyverse)
 library(sf)
 library(tmap)
 library(terra)
-library(here)
 library(knitr)
-
-# Load EEZ data
-eez <- st_read(here::here("posts/2026-12-02-aquaculture-blog/data/wc_regions_clean.shp"))
-
-# Load bathymetry data
-depth <- rast(here::here("posts/2026-12-02-aquaculture-blog/data/depth.tif"))
 
 # Load SST rasters
 sst8 <- rast(here::here("posts/2026-12-02-aquaculture-blog/data/average_annual_sst_2008.tif"))
@@ -55,18 +51,44 @@ sst10 <- rast(here::here("posts/2026-12-02-aquaculture-blog/data/average_annual_
 sst11 <- rast(here::here("posts/2026-12-02-aquaculture-blog/data/average_annual_sst_2011.tif"))
 sst12 <- rast(here::here("posts/2026-12-02-aquaculture-blog/data/average_annual_sst_2012.tif"))
 
+# Load EEZ data
+eez <- st_read(here::here("posts/2026-12-02-aquaculture-blog/data/wc_regions_clean.shp"))
+
+# Load bathymetry data
+depth <- rast(here::here("posts/2026-12-02-aquaculture-blog/data/depth.tif"))
+```
+
+## 2. Process data
+
+### Find average sea surface temperatures 
+For this analysis, we wanted to look at the average sea surface temperature (SST) from 2008 to 2012. We combined data from each year into one merged raster, found its average values, and converted from Kelvin to Celsius. 
+
+```{r}
+#| code-fold: true
+
 # Combine SST rasters into a raster stack
 sst_merged <- c(sst8, sst9, sst10, sst11, sst12)
 
-# Check that datasets have the same crs
+# Create single raster of average SST
+sst_mean <- mean(sst_merged, na.rm = TRUE) 
+
+# Convert from Kelvin to Celsius
+sst_c <- sst_mean - 273.15
+```
+
+### Ensure CRS match
+Before performing any spatial operations, we updated coordinate reference systems (CRS) to match.
+
+```{r}
+#| code-fold: true
 
 # SST vs. depth crs
-if(crs(sst_merged) == crs(depth)) {
+if(crs(sst_c) == crs(depth)) {
   print("Coordinate reference systems match")
 } else {
   warning("Updating coordinate reference systems to match")
-  depth <- project(depth, sst_merged, method = "bilinear")
-  if (crs(sst_merged) == crs(depth)) {
+  depth <- project(depth, sst_c, method = "bilinear")
+  if (crs(sst_c) == crs(depth)) {
     print("Coordinate reference systems have been updated to match")
   }
 }
@@ -81,19 +103,20 @@ if(st_crs(depth) == st_crs(eez)) {
     print("Coordinate reference systems have been updated to match")
   }
 }
+```
 
-# Create single raster of average SST, convert from Kelvin to Celsius
-sst_mean <- mean(sst_merged, na.rm = TRUE) 
 
-sst_c <- sst_mean - 273.15
+### Update extents and resolutions to match 
+The SST and depth rasters should also match in extent and resolution in order to perform map algebra and spatial operations later in the analysis. We cropped the depth raster to the extent of the SST raster, resampled the cropped depth raster to match the resolution of the SST raster, and ran a final check to verify that extent, resolution, and CRS all match.
+
+```{r}
+#| code-fold: true
 
 # Crop depth raster to match the extent of the SST raster
 depth_crop <- crop(depth, ext(sst_c))
 
 # Resample depth to match the resolution of sst_c 
 resample_depth <- resample(depth_crop, y = sst_c, method = "bilinear")
-
-# Check that resample_depth and sst_c match in resolution, extent, and crs
 
 # Resolution
 if(all(res(resample_depth) == res(sst_c))) {
@@ -117,11 +140,15 @@ if(crs(resample_depth) == crs(sst_c)) {
 }
 ```
 
-# Initial workflow
+## 3. Initial workflow
+We begin with oysters as our sample species. Optimal oyster growth requires sea surface temperatures between 11-30°C and depths between 0-70 meters. 
 
-## Find suitable locations 
+### Find suitable locations 
+Now that the data is prepared, we created a reclassification matrix with oyster-specific depth and SST ranges (such that cells with values within the range are assigned 1 and cells with values outside the range are assigned 0). We combine the two rasters into one stack and multiply to find cells that satisfy both conditions. 
 
 ```{r}
+#| code-fold: true
+
 # Create depth matrix
 rcl_depth <- matrix(c(
    -Inf, -70,  0,
@@ -149,9 +176,12 @@ suitable_zones <- c(suitable_depth, suitable_temp)
 suitable_locations <- lapp(suitable_zones, fun = function(sst, depth) sst * depth)
 ```
 
-## Determine the most suitable EEZs
+### Determine suitable area within each EEZ
+We wanted to determine the total suitable area within each EEZ in order to rank zones by priority. We found the total area of suitable locations within each EEZ by rasterizing the EEZ data, finding the area of grid cells, selecting suitable cells within West Coast EEZs, and finding the total suitable area for each EEZ region. 
 
 ```{r}
+#| code-fold: true
+
 # Rasterize EEZ data
 eez_raster <- rasterize(eez, suitable_locations, field = "rgn_id")
 
@@ -165,11 +195,13 @@ suitable_area <- mask(cell_sizes, suitable_locations, maskvalues = 0)
 area_per_eez <- zonal(suitable_area, eez_raster, fun = "sum", na.rm = TRUE)
 ```
 
-## Visualize
+## 4. Visualize
 
 ### Table
 
 ```{r}
+#| code-fold: true
+
 area_per_eez |> 
   mutate(
     Region = c("Oregon", "Northern California", "Central California", "Southern California", "Washington") 
@@ -181,13 +213,18 @@ area_per_eez |>
   )
 ```
 
+From this table, we can determine that Central California has the most suitable oyster habitat when compared to the other four regions. By contrast, Northern California has the least suitable oyster habitat.
+
 ### Map
+
+In addition to visualizing the amount of suitable habitat per EEZ by total area, we also wanted to overlay polygons with the geographies where these suitable habitats occur. This was achieved by converting the previously identified suitable areas to polygons and adding them as a map layer. 
 
 ```{r}
 #| fig-width: 7
 #| fig-height: 8
+#| code-fold: true
 
-# Add EEZ polygons back in
+# Add EEZ polygons back in for plotting
 map <- left_join(eez, area_per_eez, by = "rgn_id")
 
 # Convert suitable area spatraster to polygons for plotting
@@ -216,7 +253,10 @@ tm_shape(area_poly) +
   )
 ```
 
-## Build a function to identify habitable zones for a given species
+The yellow areas on the map represent the suitable habitat locations for oysters, where sea surface temperature is between 11-30°C and depth is 0-70 meters below sea level. The map shows that these areas are concentrated in the EEZs of Central California, Southern California, and Washington. 
+
+## 5. Build function to identify habitable zones for a given species
+We wanted to be able to reproduce this analysis for any given species parameters. Rather than repeating the above code for each species, we combined the steps of the initial workflow to create the function detailed below. 
 
 ```{r}
 #| output: false
@@ -297,19 +337,7 @@ tm_shape(area_poly) +
 }
 ```
 
-## Use the function to visualize suitable habitats for oysters and Mediterranean mussels
-
-```{r}
-#| fig-width: 7
-#| fig-height: 8
-#| warning: false
-
-suitable_habitat_area(11, 30, 0, -70, "Oyster")
-```
-
-### Oyster interpretation 
-
-The yellow areas on the map represent the suitable habitat locations for oysters, where sea surface temperature is between 11-30°C and depth is 0-70 meters below sea level. The map shows that these areas are concentrated in the EEZs of Central California, Southern California, and Washington. 
+## Use the function to visualize suitable habitats for Mediterranean mussels
 
 ```{r}
 #| fig-width: 7
@@ -319,7 +347,9 @@ The yellow areas on the map represent the suitable habitat locations for oysters
 suitable_habitat_area(10, 20, -125, -200, "Mediterranean Mussel")
 ```
 
-### Mediterranean mussel (*Mytilus galloprovincialis*) interpretation
+# Results 
+
+## Mediterranean mussel (*Mytilus galloprovincialis*) interpretation
 
 The yellow areas on the map represent the suitable habitat locations for Mediterranean mussels, where sea surface temperature is between 10-20°C and depth is 125-200 meters below sea level. The map shows that the West Coast EEZ with the most suitable habitat is Oregon.
 
