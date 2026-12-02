@@ -1,5 +1,12 @@
 [
   {
+    "objectID": "about.html",
+    "href": "about.html",
+    "title": "About",
+    "section": "",
+    "text": "About this site"
+  },
+  {
     "objectID": "posts/2026-12-02-aquaculture-blog/index.html",
     "href": "posts/2026-12-02-aquaculture-blog/index.html",
     "title": "Aquaculture Feasibility Analysis",
@@ -54,5 +61,19 @@
     "title": "Aquaculture Feasibility Analysis",
     "section": "Footnotes",
     "text": "Footnotes\n\n\nGentry, R. R., Froehlich, H. E., Grimm, D., Kareiva, P., Parke, M., Rust, M., Gaines, S. D., & Halpern, B. S. (2017). Mapping the global potential for marine aquaculture. Nature Ecology & Evolution, 1, 1317-1324 https://doi.org/10.1038/s41559-017-0257-9↩︎\nMartinez-Porchas, Marcel, and Luis R Martinez-Cordova. (2012). World aquaculture: environmental impacts and troubleshooting alternatives. TheScientificWorldJournal vol. 2012: 389623. doi:10.1100/2012/389623↩︎\nHall, S. J., Delaporte, A., Phillips, M. J., Beveridge, M. & O’Keefe, M. (2011). Blue frontiers: managing the environmental costs of aquaculture. The WorldFish Center. Penang, Malaysia. 92 p. https://worldfishcenter.org/publication/blue-frontiers-managing-environmental-costs-aquaculture-0↩︎\nNOAA Fisheries. Understanding Marine Aquaculture. Aquaculture. Retrieved December 02, 2026 from: https://www.fisheries.noaa.gov/insight/understanding-marine-aquaculture↩︎\nNOAA Fisheries. Aquaculture Opportunity Areas. Aquaculture. Retrieved December 02, 2026 from: https://www.fisheries.noaa.gov/national/aquaculture/aquaculture-opportunity-areas↩︎\nMediterranean mussel (Mytilus galloprovincialis). 2026. SeaLifeBase. Retrieved: December 02, 2026, from https://www.sealifebase.ca/summary/Mytilus-galloprovincialis.html.↩︎"
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Courtney Lorey",
+    "section": "",
+    "text": "Courtney Lorey is an environmental specialist with a foundation in marine science and ocean policy. Building on more than five years of experience in ocean conservation, she is currently pursuing a Master of Environmental Data Science to explore how large-scale ocean datasets can inform conservation policy and management decisions.\nPrior to joining the Bren School, Courtney worked on the National Geographic Pristine Seas team, where she supported more than fifteen country projects focused on establishing new marine protected areas. Through policy, communications, and strategic planning, her work contributed to the protection of more than 260,000 square kilometers of ocean — an area roughly equivalent to the size of New Zealand.\nPreviously, Courtney worked as a policy intern at Oceana, a fisheries observer for the National Oceanic and Atmospheric Administration, and a research assistant at the Virginia Institute of Marine Science. She holds a B.S. in Biology with a minor in Marine Science from the College of William & Mary."
+  },
+  {
+    "objectID": "posts.html",
+    "href": "posts.html",
+    "title": "Blog",
+    "section": "",
+    "text": "Aquaculture Feasibility Analysis\n\n\n\nR\n\nGeospatial\n\n\n\nInvestigating optimal habitat zones for potential aquaculture sites along the U.S. West Coast\n\n\n\nCourtney Lorey\n\n\nDec 2, 2026\n\n\n\n\n\n\nNo matching items"
   }
 ]
