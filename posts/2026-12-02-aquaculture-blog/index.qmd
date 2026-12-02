@@ -12,20 +12,33 @@ bibliography: references.bib
 citation:
     url: https://cllorey.github.io/posts/2026-12-02-aquaculture-blog/
 image: aquaculture.jpg
-draft: true  
+draft: false  
 ---
+
+<p align="center">
+  <img src="aquaculture.jpg" width="600" alt="Nearshore marine aquaculture pens.">
+  <br>
+  <a href="https://www.marinemammalcenter.org/science-conservation/conservation/sustainable-seafood/aquaculture">Marine Mammal Center</a>
+</p>
 
 # Background 
 
-Marine aquaculture, the process of..., is a growing industry with the potential to contribute significantly to the global food supply.1 While it comes with its own environmental costs, risks, and hazards (insert info on this), it remains a more sustainable alternative to traditional land-based meat production. 
+Marine aquaculture, the process of farming seafood, is a growing industry with the potential to contribute significantly to the global food supply: Studies have found that global seafood demand could be met using less than 0.015% of the global ocean area.[^1] While this practice comes with its own environmental costs, risks, and hazards,[^2] it remains a more sustainable alternative to traditional land-based meat production.[^3] Presently, the U.S. has a relatively small commercial marine aquaculture industry, supplying only about 7 percent of the entire U.S. seafood supply. Top marine species grown include finfish, shellfish, and seaweed, primarily controlled by federal and state permitting processes.[^4] 
 
-Presently, the U.S. has a relatively small commercial marine aquaculture industry, supplying only about 7 percent of the entire U.S. seafood supply. (NOAA) Top marine species grown include salmon, oysters, clams, mussels, and aquatic plants, primarily grown in Southern California and the Gulf of Mexico. (NOAA) Presently, US marine aquaculture is concentrated in Southern California and the Gulf of Mexico. This poses the question: are there additional viable areas for a given commercially important species? How are new areas selected for aquaculture development? 
+As aquaculture continues to proliferate in the United States, planners must determine which areas are most suitable for a given commercially important species. For the interested researcher, this poses the question: How are areas selected for aquaculture development? 
 
-As aquaculture continues to develop in the United States, it is important to be able to identify which areas are most suitable for a given commercially important species. These are identified through AOAs. One component of AOAs is looking at habitat suitability. 
+For federal permitting processes, these are identified through Aquaculture Opportunity Areas (AOAs). These are areas that have been evaluated to determine suitability for commercial aquaculture through spatial mapping, scientific review, and stakeholder input.[^5] 
 
-After developing an initial workflow to investigate habitat suitability for oysters along the U.S. West Coast, this analysis creates a generalizable workflow function in R that can be used to identify which West Coast Exclusive Economic Zones (EEZs) are best suited to developing marine aquaculture for a given species (based on known species-level sea surface temperature and depth range values).
+This analysis will take a closer look at some of the simple spatial mapping tools and methods that can be used to examine habitat suitability. After developing an initial workflow to investigate suitabile zones for oysters along the U.S. West Coast, we create a generalizable workflow function in R that can be used to identify which West Coast Exclusive Economic Zones (EEZs) — and what specific areas within those EEZs — are best suited to developing marine aquaculture for a given species (based on known species-level sea surface temperature and depth range values).
 
-# Methods
+[^1]: Gentry, R. R., Froehlich, H. E., Grimm, D., Kareiva, P., Parke, M., Rust, M., Gaines, S. D., & Halpern, B. S. (2017). Mapping the global potential for marine aquaculture. *Nature Ecology & Evolution*, 1, 1317-1324 [https://doi.org/10.1038/s41559-017-0257-9](https://doi.org/10.1038/s41559-017-0257-9)
+[^2]: Martinez-Porchas, Marcel, and Luis R Martinez-Cordova. (2012). World aquaculture: environmental impacts and troubleshooting alternatives. *TheScientificWorldJournal* vol. 2012: 389623. [doi:10.1100/2012/389623](https://doi.org/10.1100/2012/389623)
+[^3]: Hall, S. J., Delaporte, A., Phillips, M. J., Beveridge, M. & O’Keefe, M. (2011). Blue frontiers: managing the environmental costs of aquaculture. *The WorldFish Center*. Penang, Malaysia. 92 p. [https://worldfishcenter.org/publication/blue-frontiers-managing-environmental-costs-aquaculture-0](https://worldfishcenter.org/publication/blue-frontiers-managing-environmental-costs-aquaculture-0)
+[^4]: NOAA Fisheries. Understanding Marine Aquaculture. *Aquaculture*. Retrieved December 02, 2026 from: [https://www.fisheries.noaa.gov/insight/understanding-marine-aquaculture](https://www.fisheries.noaa.gov/insight/understanding-marine-aquaculture)
+[^5]: NOAA Fisheries. Aquaculture Opportunity Areas. *Aquaculture*. Retrieved December 02, 2026 from: [https://www.fisheries.noaa.gov/national/aquaculture/](https://www.fisheries.noaa.gov/national/aquaculture/)aquaculture-opportunity-areas
+[^6]: Mediterranean mussel (*Mytilus galloprovincialis*). 2026. *SeaLifeBase*. Retrieved: December 02, 2026, from [https://www.sealifebase.ca/summary/Mytilus-galloprovincialis.html](https://www.sealifebase.ca/summary/Mytilus-galloprovincialis.html).
+
+# Analysis
 
 ## 1. Load packages and data
 
@@ -76,7 +89,7 @@ sst_mean <- mean(sst_merged, na.rm = TRUE)
 sst_c <- sst_mean - 273.15
 ```
 
-### Ensure CRS match
+### Ensure CRS, extents, and resolutions match
 Before performing any spatial operations, we updated coordinate reference systems (CRS) to match.
 
 ```{r}
@@ -105,8 +118,6 @@ if(st_crs(depth) == st_crs(eez)) {
 }
 ```
 
-
-### Update extents and resolutions to match 
 The SST and depth rasters should also match in extent and resolution in order to perform map algebra and spatial operations later in the analysis. We cropped the depth raster to the extent of the SST raster, resampled the cropped depth raster to match the resolution of the SST raster, and ran a final check to verify that both extent and resolution match.
 
 ```{r}
@@ -134,7 +145,7 @@ if(ext(resample_depth) == ext(sst_c)) {
 ```
 
 ## 3. Initial workflow
-Oysters served as our sample species for the initial workflow. Optimal oyster growth requires sea surface temperatures between 11-30°C and depths between 0-70 meters. 
+Oysters served as our sample species for the initial workflow. Optimal oyster growth requires sea surface temperatures between 11-30°C and depths between 0-70 meters.[^6] 
 
 ### Find suitable locations 
 We created a reclassification matrix with oyster-specific depth and SST ranges (such that cells with values within the range are assigned 1 and cells with values outside the range are assigned 0). We combined the two rasters into one stack and multiplied to find cells that satisfy both conditions. 
@@ -339,7 +350,11 @@ tm_shape(area_poly) +
 }
 ```
 
-## 6. Use function for other species
+## 6. Apply function
+
+### Mediterranean mussel (*Mytilus galloprovincialis*)
+
+The [SeaLifeBase](https://www.sealifebase.ca/summary/Mytilus-galloprovincialis.html) page on *Mytilus galloprovincialis* lists their depth range as 125 - 200 m, which is very deep compared to other sources that list the depth range as 0-40 m (and considering the fact that they are an inter- and subtidal species). [(FAO)](https://www.fao.org/fishery/culturedspecies/mytilus_galloprovincialis/en) Information from SeaLifeBase was used for the purpose of this exercise, but it is worth noting that depth information may be misreported on SeaLifeBase. 
 
 ```{r}
 #| fig-width: 7
@@ -349,14 +364,9 @@ tm_shape(area_poly) +
 suitable_habitat_area(10, 20, -125, -200, "Mediterranean Mussel")
 ```
 
-# Results 
-
-## Mediterranean mussel (*Mytilus galloprovincialis*) interpretation
-
 The yellow areas on the map represent the suitable habitat locations for Mediterranean mussels, where sea surface temperature is between 10-20°C and depth is 125-200 meters below sea level. The map shows that the West Coast EEZ with the most suitable habitat is Oregon.
 
-**Note:** The [SeaLifeBase](https://www.sealifebase.ca/summary/Mytilus-galloprovincialis.html) page on *Mytilus galloprovincialis* lists their depth range as 125 - 200 m, which is very deep compared to other sources that list the depth range as 0-40 m (and considering the fact that they are an inter- and subtidal species). [(FAO)](https://www.fao.org/fishery/culturedspecies/mytilus_galloprovincialis/en) Information from SeaLifeBase was used for the purpose of this exercise, but it is worth noting that depth information may be misreported on SeaLifeBase. 
+# Discussion
 
-# Future applications
+Here we have created a simple, effective workflow to visualize potential suitable aquaculture habitats along the U.S. West Coast, with only species-specific temperature and depth ranges as inputs. This is only one small part of a much larger analysis needed to determine what AOAs might actually be viable for aquaculture development. The map outputs from this analysis could be used to complement scientific reviews and stakeholder outreach. Future applications of this workflow could also include extending the spatial bounds to other EEZs throughout the country. 
 
-- Look at different US coastlines
