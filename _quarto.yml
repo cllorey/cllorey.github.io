@@ -4,6 +4,7 @@ project:
 
 website:
   title: "Courtney Lorey"
+  draft-mode: gone
   navbar:
     right:
       - href: index.qmd
