@@ -42,7 +42,7 @@ This analysis will take a closer look at some of the simple spatial mapping tool
 
 ## 1. Load packages and data
 
-This analysis utilizes annual sea surface temperature data from the [NOAA 5km Daily Global Satellite Sea Surface Temperature Anomaly v3.1](https://coralreefwatch.noaa.gov/product/5km/index_5km_ssta.php), exclusive economic zone boundaries from [marineregions.org](https://www.marineregions.org/eez.php), and bathymetry data from the [General Bathymetric Chart of the Oceans](https://www.gebco.net/data_and_products/gridded_bathymetry_data/#area).
+This analysis utilizes annual sea surface temperature raster data from the [NOAA 5km Daily Global Satellite Sea Surface Temperature Anomaly v3.1](https://coralreefwatch.noaa.gov/product/5km/index_5km_ssta.php), exclusive economic zone boundary vector data from [marineregions.org](https://www.marineregions.org/eez.php), and bathymetry raster data from the [General Bathymetric Chart of the Oceans](https://www.gebco.net/data_and_products/gridded_bathymetry_data/#area).
 
 
 ```{r}
@@ -74,7 +74,7 @@ depth <- rast(here::here("posts/2026-12-02-aquaculture-blog/data/depth.tif"))
 ## 2. Process data
 
 ### Find average sea surface temperatures 
-For this analysis, we wanted to look at the average sea surface temperature (SST) from 2008 to 2012. We combined data from each year into one merged raster, found its average values, and converted from Kelvin to Celsius. 
+For this analysis, we wanted to look at the average sea surface temperature (SST) from 2008 to 2012. We combined data from each year into one stacked raster, found its average values, and converted from Kelvin to Celsius. 
 
 ```{r}
 #| code-fold: true
@@ -94,6 +94,7 @@ Before performing any spatial operations, we updated coordinate reference system
 
 ```{r}
 #| code-fold: true
+#| warning: false
 
 # SST vs. depth crs
 if(crs(sst_c) == crs(depth)) {
@@ -213,6 +214,7 @@ area_per_eez |>
   knitr::kable(
     col.names = c("Region ID", "Area $(km^2)$", "Region"),
     digits = 0,
+    format.args = list(big.mark = ","),
     caption = "Suitable Oyster Habitat Area by West Coast EEZ Region"
   )
 ```
@@ -354,7 +356,7 @@ tm_shape(area_poly) +
 
 ### Mediterranean mussel (*Mytilus galloprovincialis*)
 
-The [SeaLifeBase](https://www.sealifebase.ca/summary/Mytilus-galloprovincialis.html) page on *Mytilus galloprovincialis* lists their depth range as 125 - 200 m, which is very deep compared to other sources that list the depth range as 0-40 m (and considering the fact that they are an inter- and subtidal species). [(FAO)](https://www.fao.org/fishery/culturedspecies/mytilus_galloprovincialis/en) Information from SeaLifeBase was used for the purpose of this exercise, but it is worth noting that depth information may be misreported on SeaLifeBase. 
+The [SeaLifeBase](https://www.sealifebase.ca/summary/Mytilus-galloprovincialis.html) page on *Mytilus galloprovincialis* lists their sea surface temperature range as 10-20°C depth range as 125 - 200 m, which is very deep compared to other sources that list the depth range as 0-40 m (and considering the fact that they are an inter- and subtidal species). [(FAO)](https://www.fao.org/fishery/culturedspecies/mytilus_galloprovincialis/en) Information from SeaLifeBase was used for the purpose of this exercise, but it is worth noting that depth information may be misreported on SeaLifeBase. 
 
 ```{r}
 #| fig-width: 7
